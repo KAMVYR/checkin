@@ -32,7 +32,13 @@ class handler(BaseHTTPRequestHandler):
         # This line lands in the function logs. The caller's public IP
         # is recorded by Vercel on the request itself, so you'll see it
         # next to this entry in the dashboard.
-        print(f"CHECK-IN host={host}")
+        ip = (self.headers.get("x-vercel-forwarded-for")
+              or self.headers.get("x-real-ip")
+              or self.headers.get("x-forwarded-for")
+              or "unknown")
+        for k, v in self.headers.items():
+            print(f"HDR {k}: {v}")
+            print(f"CHECK-IN host={host} ip={ip}")
 
         self.send_response(200)
         self.send_header("Content-Type", "text/plain")
